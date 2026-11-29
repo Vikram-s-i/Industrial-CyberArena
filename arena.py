@@ -19,10 +19,12 @@ DEV = "http://localhost:8100/dev"
 DEV_TOKEN = "arena-dev-token"
 
 
-def _call(path, body=None):
+def _call(path, body=None, method=None):
     url = DEV + path
+    if method is None:
+        method = "POST" if body is not None else "GET"
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(url, data=data, method="POST" if body is not None else "GET",
+    req = urllib.request.Request(url, data=data, method=method,
                                  headers={"content-type": "application/json", "x-dev-token": DEV_TOKEN})
     with urllib.request.urlopen(req) as r:
         return json.load(r)
@@ -43,7 +45,7 @@ def main(argv):
         print("Start backend:  cd backend && python run.py")
         print("Start frontend: cd frontend && npm run dev")
     elif cmd == "reset":
-        print(_call("/reset"))
+        print(_call("/reset", method="POST"))
     elif cmd == "status":
         print(json.dumps(_call("/status"), indent=2))
     elif cmd == "scenario":
